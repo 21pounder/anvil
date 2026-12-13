@@ -1,6 +1,6 @@
 # Terminal Coding Agent (Gemini Context)
 
-For current Anvil development, see [the v2 contributor guide](v2/CONTRIBUTING.md). This file describes the legacy CLI in `deepresearch/`.
+For current Anvil development, see [the v2 contributor guide](CONTRIBUTING.md). This file describes the legacy CLI in `deepresearch/`.
 
 This document provides context for the Gemini AI agent to understand and interact with the Terminal Coding Agent project.
 

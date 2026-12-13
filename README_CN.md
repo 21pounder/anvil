@@ -77,7 +77,7 @@ anvil "运行测试，解释失败原因，先不要修改文件。"
 | `@路径` | 查找并插入文件引用 |
 | `Esc` | 中断当前回合 |
 
-输入 `/` 浏览命令，也可以输入前缀筛选。用方向键选择，再按回车确认。对于 `@` 文件候选，用左右键选择，按 Tab 补全。`ANVIL.md` 用于记录项目指令。项目设置和 Hooks 位于 `.anvil/`，用户配置位于 `~/.anvil/`。目录信任和权限规则见[安全策略](https://github.com/21pounder/anvil/blob/v2/v2/SECURITY.md)。
+输入 `/` 浏览命令，也可以输入前缀筛选。用方向键选择，再按回车确认。对于 `@` 文件候选，用左右键选择，按 Tab 补全。`ANVIL.md` 用于记录项目指令。项目设置和 Hooks 位于 `.anvil/`，用户配置位于 `~/.anvil/`。目录信任和权限规则见[安全策略](./SECURITY.md)。
 
 ### 首次完成一个编码任务
 
@@ -97,7 +97,7 @@ anvil "运行测试，解释失败原因，先不要修改文件。"
 | Hooks、自定义 Agent、Skills 和命令 | `.anvil/hooks.json`、`.anvil/agents/`、`.anvil/skills/<名称>/SKILL.md` 和 `.anvil/commands/` |
 | 插件 | 用 `anvil plugin add <Git地址或本地路径>` 安装，用 `anvil plugin list` 查看 |
 
-默认模式允许直接执行普通命令和工作区内编辑。越界写入、凭据文件访问及 MCP 调用等操作由权限规则决定是否需要确认。Shift+Tab 可在默认和免审批模式间切换。macOS 和 Linux 支持可选的系统级 Shell 沙箱。详见[安全策略](https://github.com/21pounder/anvil/blob/v2/v2/SECURITY.md)。
+默认模式允许直接执行普通命令和工作区内编辑。越界写入、凭据文件访问及 MCP 调用等操作由权限规则决定是否需要确认。Shift+Tab 可在默认和免审批模式间切换。macOS 和 Linux 支持可选的系统级 Shell 沙箱。详见[安全策略](./SECURITY.md)。
 
 ### 常见问题
 
@@ -139,7 +139,7 @@ anvil "运行测试，解释失败原因，先不要修改文件。"
 2. 提交前执行 `npm run typecheck`、`npm run lint`、`npm test` 和 `npm run build`。单独验证 CLI 帮助可运行 `npm test -- src/cli/help.test.ts`。
 3. 提交聚焦单一问题的 PR，说明改了什么、如何验证，并关联相关 Issue。界面变更请附终端截图或录屏。
 
-[新建 Issue](https://github.com/21pounder/anvil/issues/new)前可先查阅[已有 Issue](https://github.com/21pounder/anvil/issues)。报告 Bug 时请附上 Anvil 和 Node.js 版本、操作系统、终端、复现步骤及预期和实际结果，并删除日志中的密钥与私有数据。建议新功能时请描述具体工作流程和遇到的困难。安全问题请通过[安全策略](https://github.com/21pounder/anvil/blob/v2/v2/SECURITY.md)中的渠道提交。详见[贡献指南](https://github.com/21pounder/anvil/blob/v2/v2/CONTRIBUTING.md)和[行为准则](https://github.com/21pounder/anvil/blob/v2/v2/CODE_OF_CONDUCT.md)。
+[新建 Issue](https://github.com/21pounder/anvil/issues/new)前可先查阅[已有 Issue](https://github.com/21pounder/anvil/issues)。报告 Bug 时请附上 Anvil 和 Node.js 版本、操作系统、终端、复现步骤及预期和实际结果，并删除日志中的密钥与私有数据。建议新功能时请描述具体工作流程和遇到的困难。安全问题请通过[安全策略](./SECURITY.md)中的渠道提交。详见[贡献指南](./CONTRIBUTING.md)和[行为准则](https://github.com/21pounder/anvil/blob/v2/v2/CODE_OF_CONDUCT.md)。
 
 ## 版本入口
 

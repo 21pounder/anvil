@@ -14,7 +14,7 @@ Discuss major UI changes and core features in an issue before implementing them.
 
 Try Anvil's custom gateway configuration for OpenAI-compatible providers. For missing or incorrect model metadata, check [models.dev](https://github.com/anomalyco/models.dev). Open an Anvil issue when a provider needs different request, streaming, or tool-call behavior.
 
-Configure language servers in `~/.anvil/lsp.json` or `.anvil/lsp.json`. For a configuration example or compatibility fix, include the server version, startup command, and the language features you verified. See the [README](./README.md) for configuration paths.
+Configure language servers in `~/.anvil/lsp.json` or `.anvil/lsp.json`. For a configuration example or compatibility fix, include the server version, startup command, and the language features you verified. See the [README](./v2/README.md) for configuration paths.
 
 ## Development
 
@@ -64,4 +64,4 @@ Add or update a regression test when behavior changes. Pass a test file path aft
 
 Search [existing issues](https://github.com/21pounder/anvil/issues) first. For a bug, provide the Anvil and Node.js versions, OS and terminal, minimal reproduction steps, and expected and actual behavior. For a feature request, describe the workflow and where you get stuck. Remove credentials and private data from any output you share.
 
-Follow the [code of conduct](./CODE_OF_CONDUCT.md). Report vulnerabilities privately using the [security policy](./SECURITY.md).
+Follow the [code of conduct](./v2/CODE_OF_CONDUCT.md). Report vulnerabilities privately using the [security policy](./SECURITY.md).

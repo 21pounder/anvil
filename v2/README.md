@@ -77,7 +77,7 @@ anvil "Run the tests and explain any failures without editing files."
 | `@path` | Finds and inserts a file reference |
 | `Esc` | Interrupts the current turn |
 
-Type `/` to browse commands or filter by prefix, then select with the arrow keys and confirm with Enter. For `@` file suggestions, use Left/Right to select and Tab to complete. `ANVIL.md` holds project instructions. Settings and hooks live under `.anvil/`; user configuration lives under `~/.anvil/`. See the [security policy](https://github.com/21pounder/anvil/blob/v2/v2/SECURITY.md) for folder trust and permissions.
+Type `/` to browse commands or filter by prefix, then select with the arrow keys and confirm with Enter. For `@` file suggestions, use Left/Right to select and Tab to complete. `ANVIL.md` holds project instructions. Settings and hooks live under `.anvil/`; user configuration lives under `~/.anvil/`. See the [security policy](../SECURITY.md) for folder trust and permissions.
 
 ### A first coding session
 
@@ -97,7 +97,7 @@ Type `/` to browse commands or filter by prefix, then select with the arrow keys
 | Hooks, custom agents, skills, and commands | `.anvil/hooks.json`, `.anvil/agents/`, `.anvil/skills/<name>/SKILL.md`, and `.anvil/commands/` |
 | Plugins | Manage local or Git-based plugins with `anvil plugin add <git-url-or-path>` and `anvil plugin list` |
 
-Review the scope of the default mode before delegating edits. Ordinary commands and in-workspace edits can run directly. Defined cases such as out-of-workspace file writes, credential-file access, and MCP calls are subject to permission rules. Shift+Tab toggles default and bypass mode. The optional OS shell sandbox is available on macOS and Linux. See the [security policy](https://github.com/21pounder/anvil/blob/v2/v2/SECURITY.md).
+Review the scope of the default mode before delegating edits. Ordinary commands and in-workspace edits can run directly. Defined cases such as out-of-workspace file writes, credential-file access, and MCP calls are subject to permission rules. Shift+Tab toggles default and bypass mode. The optional OS shell sandbox is available on macOS and Linux. See the [security policy](../SECURITY.md).
 
 ### Troubleshooting
 
@@ -139,7 +139,7 @@ See the [architecture overview](https://github.com/21pounder/anvil/blob/v2/v2/do
 2. Run `npm run typecheck`, `npm run lint`, `npm test`, and `npm run build`. For a focused run, use `npm test -- src/cli/help.test.ts`.
 3. Open a focused pull request. Explain the change and how you tested it, link the related issue, and include a terminal screenshot or recording for visible UI changes.
 
-Search [existing issues](https://github.com/21pounder/anvil/issues) before [opening one](https://github.com/21pounder/anvil/issues/new). For a bug, include the Anvil and Node.js versions, OS, terminal, reproduction steps, and expected and actual behavior. Remove API keys and private data from logs. For a feature request, describe the workflow and where you get stuck. Send security reports through the channel in the [security policy](https://github.com/21pounder/anvil/blob/v2/v2/SECURITY.md). See the [contributing guide](https://github.com/21pounder/anvil/blob/v2/v2/CONTRIBUTING.md) and [code of conduct](https://github.com/21pounder/anvil/blob/v2/v2/CODE_OF_CONDUCT.md).
+Search [existing issues](https://github.com/21pounder/anvil/issues) before [opening one](https://github.com/21pounder/anvil/issues/new). For a bug, include the Anvil and Node.js versions, OS, terminal, reproduction steps, and expected and actual behavior. Remove API keys and private data from logs. For a feature request, describe the workflow and where you get stuck. Send security reports through the channel in the [security policy](../SECURITY.md). See the [contributing guide](../CONTRIBUTING.md) and [code of conduct](https://github.com/21pounder/anvil/blob/v2/v2/CODE_OF_CONDUCT.md).
 
 ## Repository versions
 
