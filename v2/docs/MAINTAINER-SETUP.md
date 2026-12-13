@@ -20,5 +20,5 @@
 - [ ] 二进制发布使用 `anvil-<平台>-<架构>` 命名，与安装脚本一致。
 
 ## 备注
-- 安全模型见 `SECURITY.md`;贡献流程见 `CONTRIBUTING.md`;变更记录见 `CHANGELOG.md`。
+- 安全模型见 [SECURITY.md](../../SECURITY.md);贡献流程见 [CONTRIBUTING.md](../../CONTRIBUTING.md);变更记录见 `CHANGELOG.md`。
 - 这些是一次性设置,做完可删本文件或留作记录。
