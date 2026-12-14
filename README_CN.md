@@ -2,7 +2,7 @@
 
 [English](https://github.com/21pounder/anvil/blob/v2/v2/README.md)
 
-Anvil 是一个在终端里运行的 AI 编码助手。告诉它你想做什么，它可以阅读仓库、修改文件、运行测试，并汇报改动和验证结果。你可以用它把一个粗略想法做成可运行的初版，也可以让它接手已有代码库里的任务。
+Anvil 是一款类似 Codex、Claude Code 的开源终端 Coding Agent，许多交互与工作流设计的灵感来自这些工具。用自然语言描述目标，Anvil 就能理解代码库、制定方案、跨文件实施改动，并用测试验证结果。面对复杂任务，它可以按需委派子 Agent 并行探索、实现和验证，汇总结果后继续推进。上下文压缩与会话恢复让长任务在多轮执行或中断后仍能接着做。
 
 ![Anvil 终端欢迎界面，显示当前模型、工作目录和会话状态](https://raw.githubusercontent.com/21pounder/anvil/v2/v2/assets/anvil-terminal.png)
 
@@ -23,9 +23,7 @@ anvil
 - **自行选择模型。** 可使用内置服务商或 OpenAI 兼容网关，在终端切换账户和模型、查看 Token 与费用。
 - **从终端完成工作。** 用方向键选择斜杠命令和文件，用 `@` 引用文件，用 Esc 中断当前回合，也可从脚本执行单次任务。
 
-## 概念图
-
-![Anvil 铁砧概念图](https://raw.githubusercontent.com/21pounder/anvil/v2/v2/assets/anvil-concept.png)
+![Anvil 铁砧](https://raw.githubusercontent.com/21pounder/anvil/v2/v2/assets/anvil-concept.png)
 
 ## 安装
 

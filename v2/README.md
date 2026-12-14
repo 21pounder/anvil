@@ -2,7 +2,7 @@
 
 [中文](https://github.com/21pounder/anvil/blob/v2/v2/README.zh-CN.md)
 
-Anvil is an AI coding agent that runs in your terminal. Describe what you want to build or fix, and it can explore the repository, edit files, run checks, and report what changed. Use it to turn a rough idea into a first implementation or to pick up work in an existing codebase.
+Anvil is an open-source terminal coding agent in the same category as Codex and Claude Code. Many of its interaction and workflow designs draw inspiration from those tools. Describe your goal in plain language and Anvil can explore the codebase, plan changes, edit across files, and verify the result with tests. For complex tasks, it can delegate exploration, implementation, and verification to parallel subagents and continue from their findings. Context compaction and session recovery help long tasks continue across many turns and after interruptions.
 
 ![Anvil welcome screen showing the active model, workspace, and session status](https://raw.githubusercontent.com/21pounder/anvil/v2/v2/assets/anvil-terminal.png)
 
@@ -23,9 +23,7 @@ Requires Node.js 22 or later. You can also [build from a Git checkout](#from-a-g
 - **Choose your model.** Use a built-in provider or an OpenAI-compatible gateway. Review account and model selection, token usage, and cost from the terminal.
 - **Stay in the terminal.** Navigate slash commands and file suggestions with the keyboard, reference files with `@`, interrupt a turn with Esc, or run a one-shot task from a script.
 
-## Concept art
-
-![Concept art of a forged steel anvil](https://raw.githubusercontent.com/21pounder/anvil/v2/v2/assets/anvil-concept.png)
+![Anvil's forged steel anvil](https://raw.githubusercontent.com/21pounder/anvil/v2/v2/assets/anvil-concept.png)
 
 ## Installation
 
