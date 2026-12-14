@@ -15,6 +15,14 @@ anvil
 
 Requires Node.js 22 or later. You can also [build from a Git checkout](#from-a-git-checkout).
 
+## Sponsor
+
+[![UnderSky multi-model API platform](https://raw.githubusercontent.com/21pounder/anvil/v2/v2/assets/undersky.png)](https://undersky.ai/i/2ZRZMT)
+
+UnderSky provides API access to multiple models. To connect it to Anvil, select Custom gateway in `/account` and enter the Base URL and API key provided by UnderSky.
+
+[Sign up for UnderSky through Anvil’s referral link](https://undersky.ai/i/2ZRZMT)
+
 ## What Anvil can do
 
 - **Work in your repository.** Read and search files, apply edits, run shell commands and tests, and review diffs in the terminal.
