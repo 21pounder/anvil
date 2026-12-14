@@ -15,6 +15,14 @@ anvil
 
 需要 Node.js 22 或更新版本。也可以[从 Git 克隆安装](#从-git-克隆安装)。
 
+## 赞助
+
+[![UnderSky 多模型 API 平台](https://raw.githubusercontent.com/21pounder/anvil/v2/v2/assets/undersky.png)](https://undersky.ai/i/2ZRZMT)
+
+UnderSky 提供多模型 API 接入。可在 Anvil 的 `/account` 中选择自定义网关，填写 UnderSky 提供的 Base URL 和 API Key。
+
+[通过 Anvil 的邀请链接注册 UnderSky](https://undersky.ai/i/2ZRZMT)
+
 ## 主要功能
 
 - **读代码、改代码、跑测试。** 支持文件读取和搜索、代码编辑、Shell 命令和终端 diff。
