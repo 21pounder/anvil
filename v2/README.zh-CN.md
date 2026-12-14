@@ -2,7 +2,7 @@
 
 [English](https://github.com/21pounder/anvil/blob/v2/v2/README.md)
 
-Anvil 是一款开源的终端 Coding Agent，交互和工作流借鉴了 Codex、Claude Code 等工具。用自然语言交代任务，它就能在仓库里探索代码、制定方案、修改文件并运行测试。复杂任务可以委派给子 Agent 并行处理，长会话也可以在中断后恢复。
+Anvil 是一款类似 Codex、Claude Code 的开源终端 Coding Agent，许多交互与工作流设计的灵感来自这些工具。用自然语言描述目标，Anvil 就能理解代码库、制定方案、跨文件实施改动，并用测试验证结果。面对复杂任务，它可以按需委派子 Agent 并行探索、实现和验证，汇总结果后继续推进。上下文压缩与会话恢复让长任务在多轮执行或中断后仍能接着做。
 
 ![Anvil 终端欢迎界面，显示当前模型、工作目录和会话状态](https://raw.githubusercontent.com/21pounder/anvil/v2/v2/assets/anvil-terminal.png)
 

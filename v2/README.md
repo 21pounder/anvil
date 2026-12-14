@@ -2,7 +2,7 @@
 
 [中文](https://github.com/21pounder/anvil/blob/v2/v2/README.zh-CN.md)
 
-Anvil is an open-source coding agent for the terminal, with an interface and workflow inspired by Codex and Claude Code. Describe a task in plain language and Anvil can explore your repository, plan changes, edit files, and run tests. It can delegate work to subagents in parallel and resume long sessions after an interruption.
+Anvil is an open-source terminal coding agent in the same category as Codex and Claude Code. Many of its interaction and workflow designs draw inspiration from those tools. Describe your goal in plain language and Anvil can explore the codebase, plan changes, edit across files, and verify the result with tests. For complex tasks, it can delegate exploration, implementation, and verification to parallel subagents and continue from their findings. Context compaction and session recovery help long tasks continue across many turns and after interruptions.
 
 ![Anvil welcome screen showing the active model, workspace, and session status](https://raw.githubusercontent.com/21pounder/anvil/v2/v2/assets/anvil-terminal.png)
 
