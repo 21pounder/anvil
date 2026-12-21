@@ -17,16 +17,14 @@ import { runSubcommand } from "./cli/subcommands.js";
 import { helpText, isHelpRequest } from "./cli/help.js";
 import { storeAccount, type AccountStorage } from "./cli/accounts.js";
 import { createLineReader } from "./cli/line_reader.js";
-import { buildRuntime } from "./cli/runtime.js";
-import { readStdinPrompt, runHeadless } from "./cli/headless.js";
-import { runInteractive } from "./cli/interactive.js";
 import { handleInterrupt } from "./cli/interrupt.js";
 import { processManager } from "./tools/process_manager.js";
 import { readGitHead } from "./git_head.js";
 import { detectCapabilities } from "./tui/capabilities.js";
 import { resolveBackground } from "./tui/background.js";
-import { runOnboarding } from "./tui/onboarding/run.js";
 import { VERSION } from "./version.js";
+import { prepareProcessIdentity } from "./session/process_identity.js";
+import { startupMark } from "./cli/startup_profile.js";
 
 async function main() {
   // 退出/中断时清理所有后台进程,避免孤儿(长任务里模型常起 dev server/watch)。
@@ -69,9 +67,11 @@ async function main() {
     process.exit(2);
   }
   setLang(resolveLang(process.env, await readUserLang()));
+  startupMark("configuration");
   for (const [old, target] of migrated) process.stderr.write(`${t("ui.migrated", old, target)}\n`);
   // 非终端且没给提示词(管道/重定向):读完 stdin 作为一次性提示词走 headless;空输入给用法提示。
   if (!opts.prompt && !(process.stdin.isTTY && process.stdout.isTTY)) {
+    const { readStdinPrompt } = await import("./cli/headless.js");
     opts.prompt = await readStdinPrompt(process.stdin);
     if (!opts.prompt) {
       process.stderr.write(helpText(getLang(), VERSION));
@@ -101,6 +101,7 @@ async function main() {
   } else {
     resolved = await resolveCredential(accountsHost.profilesCfg, storage.kc);
   }
+  startupMark("credentials");
   let firstRun = false; // 跑过 key 引导 → 信任步骤呈现为同一 onboarding 的下一步
 
   // Ink 首启与主界面共享欢迎屏数据。
@@ -119,6 +120,7 @@ async function main() {
   if (!resolved) {
     if (process.stdin.isTTY && !opts.prompt) {
       // 真终端:Ink 引导。交互路径全程不创建 readline(create+close 会污染 stdin → Ink 挂载即退出)。
+      const { runOnboarding } = await import("./tui/onboarding/run.js");
       const ob = await runOnboarding({
         welcome,
         detectedLang: getLang(),
@@ -163,15 +165,30 @@ async function main() {
   }
   if (firstRun) write(`\n${t("onboard.done")}\n`);
 
+  // 查询与其余启动工作并行；捕获结果以避免提前失败成为未处理的 rejection。
+  const identityReady = prepareProcessIdentity().then(() => {
+    startupMark("process-identity-query");
+    return { ok: true as const };
+  }, error => ({ ok: false as const, error }));
+  // 装配模块的加载与进程身份核验重叠，帮助/版本等子命令无需加载 Ink 和 Agent 运行时。
+  const [{ buildRuntime }, runner] = await Promise.all([
+    import("./cli/runtime.js"),
+    opts.prompt ? import("./cli/headless.js") : import("./cli/interactive.js"),
+  ]);
+  startupMark("runtime-imports");
   const rt = await buildRuntime(opts, resolved, { workspaceRoot, profilesCfg: accountsHost.profilesCfg, storage, trustProject, lines });
+  startupMark("runtime");
   try {
-    if (opts.prompt) {
+    const identity = await identityReady;
+    if (!identity.ok) throw identity.error;
+    startupMark("process-identity-ready");
+    if ("runHeadless" in runner) {
       // 一次性调用(含 eval)不弹交互;会话存储与审计 trace 与交互态同一套。
-      await runHeadless(rt, opts.prompt);
+      await runner.runHeadless(rt, opts.prompt);
     } else {
       // Ink 交互态:常见路径下从未创建 readline(stdin 干净);仅信任问答用过 rl,此时关掉让出 stdin。
       lines.close();
-      await runInteractive(rt, { welcome, firstRun });
+      await runner.runInteractive(rt, { welcome, firstRun });
     }
   } finally {
     rt.dispose(isHeadlessOneShot);

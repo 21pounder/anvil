@@ -1,7 +1,8 @@
 import { readFileSync } from "node:fs";
-import { execFileSync } from "node:child_process";
+import { execFile, execFileSync } from "node:child_process";
 import { hostname } from "node:os";
 import path from "node:path";
+import { promisify } from "node:util";
 export interface ProcessIdentity {
     host: string;
     boot: string;
@@ -11,13 +12,19 @@ export interface ProcessIdentity {
 let boot: string | undefined;
 let currentWindowsIdentity: ProcessIdentity | undefined;
 const WINDOWS_BOOT_QUERY = "(Get-CimInstance Win32_OperatingSystem).LastBootUpTime.ToUniversalTime().Ticks";
-function windowsIdentityQuery(script: string): string {
+const exec = promisify(execFile);
+function windowsPowerShell(): string {
     const systemRoot = process.env.SystemRoot;
     if (!systemRoot || !path.isAbsolute(systemRoot))
         throw new Error("无法定位 Windows 系统目录以核实后台进程身份。");
-    const powershell = path.join(systemRoot, "System32", "WindowsPowerShell", "v1.0", "powershell.exe");
+    return path.join(systemRoot, "System32", "WindowsPowerShell", "v1.0", "powershell.exe");
+}
+function windowsArgs(script: string): string[] {
+    return ["-NoProfile", "-NonInteractive", "-Command", "$ErrorActionPreference = 'Stop'; " + script];
+}
+function windowsIdentityQuery(script: string): string {
     try {
-        return execFileSync(powershell, ["-NoProfile", "-NonInteractive", "-Command", "$ErrorActionPreference = 'Stop'; " + script], {
+        return execFileSync(windowsPowerShell(), windowsArgs(script), {
             encoding: "utf8", windowsHide: true, timeout: 30_000,
         }).trim();
     }
@@ -28,9 +35,7 @@ function windowsIdentityQuery(script: string): string {
     }
 }
 
-function windowsProcessIdentity(pid: number): ProcessIdentity | null {
-    if (pid === process.pid && currentWindowsIdentity)
-        return { ...currentWindowsIdentity };
+function windowsProcessQuery(pid: number): string {
     const processQuery = `try { $p = Get-Process -Id ${pid} -ErrorAction Stop } catch {
         if ($_.FullyQualifiedErrorId -eq 'NoProcessFoundForGivenId,Microsoft.PowerShell.Commands.GetProcessCommand') { exit 0 }
         throw
@@ -38,8 +43,10 @@ function windowsProcessIdentity(pid: number): ProcessIdentity | null {
     $ticks = $p.StartTime.ToUniversalTime().Ticks
     # Match the microsecond precision of legacy CIM process timestamps.
     $ticks - ($ticks % 10)`;
-    const query = boot ? processQuery : `${processQuery}\n${WINDOWS_BOOT_QUERY}`;
-    const output = windowsIdentityQuery(query);
+    return boot ? processQuery : `${processQuery}\n${WINDOWS_BOOT_QUERY}`;
+}
+
+function parseWindowsIdentity(pid: number, output: string): ProcessIdentity | null {
     if (!output)
         return null;
     const [start, queriedBoot] = output.split(/\r?\n/);
@@ -51,6 +58,28 @@ function windowsProcessIdentity(pid: number): ProcessIdentity | null {
     if (pid === process.pid)
         currentWindowsIdentity = identity;
     return { ...identity };
+}
+
+function windowsProcessIdentity(pid: number): ProcessIdentity | null {
+    if (pid === process.pid && currentWindowsIdentity)
+        return { ...currentWindowsIdentity };
+    return parseWindowsIdentity(pid, windowsIdentityQuery(windowsProcessQuery(pid)));
+}
+
+/** Resolve the owner before opening a session, concurrently with other startup work. */
+export async function prepareProcessIdentity(): Promise<void> {
+    if (process.platform !== "win32" || currentWindowsIdentity) return;
+    try {
+        const { stdout } = await exec(windowsPowerShell(), windowsArgs(windowsProcessQuery(process.pid)), {
+            encoding: "utf8", windowsHide: true, timeout: 30_000,
+        });
+        if (!parseWindowsIdentity(process.pid, stdout.trim()))
+            throw new Error("无法核实当前 Windows 进程身份。");
+    } catch (error) {
+        if ((error as NodeJS.ErrnoException).code === "ETIMEDOUT" || (error as { killed?: boolean }).killed)
+            throw new Error("Windows 进程身份核验超时（30 秒），无法安全打开会话。", { cause: error });
+        throw error;
+    }
 }
 
 function bootIdentity(): string {
