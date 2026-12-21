@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { Key } from "ink";
 import { promises as fs } from "node:fs";
 import path from "node:path";
@@ -60,9 +60,15 @@ const deleteBack = (f: Field): Field => (f.cursor > 0 ? { text: f.text.slice(0, 
 
 export type InputField = ReturnType<typeof useInputField>;
 
-export function useInputField(deps: Pick<AppDeps, "commands" | "listInvocableSkills" | "completeFiles">) {
+export function useInputField(deps: Pick<AppDeps, "commands" | "listInvocableSkills" | "completeFiles" | "fileIndexReady">) {
   // 输入框:text + 光标位置合成一个 state,用函数式更新(避免同步连打/批处理下读到旧闭包值而丢字符)。
   const [field, setField] = useState<Field>({ text: "", cursor: 0 });
+  const [, setIndexReady] = useState(false);
+  useEffect(() => {
+    let mounted = true;
+    void deps.fileIndexReady?.then(() => { if (mounted) setIndexReady(true); }, () => {});
+    return () => { mounted = false; };
+  }, [deps.fileIndexReady]);
   // The selection belongs to this exact draft and cursor position.
   const [selection, setSelection] = useState<{ field: Field; index: number }>();
   const activeIndex = selection?.field === field ? selection.index : undefined;

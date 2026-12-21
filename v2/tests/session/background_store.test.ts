@@ -4,7 +4,7 @@ import { execFileSync } from "node:child_process";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { BackgroundStore } from "../../src/session/background_store.js";
-import { processIdentity } from "../../src/session/process_identity.js";
+import { prepareProcessIdentity, processIdentity } from "../../src/session/process_identity.js";
 import { BackgroundRuntime } from "../../src/agent/background_runtime.js";
 import { SessionScheduler } from "../../src/agent/session_scheduler.js";
 import { Session } from "../../src/session/session.js";
@@ -30,7 +30,8 @@ describe("background.json 后台记录", () => {
         next.saveBackground(new BackgroundRuntime().checkpoint()); expect(next.background()).toBeDefined();
         next.close(); expect(existsSync(path.join(s.dir, "owner.lock"))).toBe(false);
     });
-    it("在 Windows 上用实际进程身份阻止并发打开，并允许关闭后重新打开", { skip: process.platform !== "win32", timeout: 20000 }, () => {
+    it("在 Windows 上异步预热实际进程身份，阻止并发打开，并允许关闭后重新打开", { skip: process.platform !== "win32", timeout: 35000 }, async () => {
+        await prepareProcessIdentity();
         const dir = mkdtempSync(path.join(tmpdir(), "anvil-durable-")); roots.push(dir);
         const first = new BackgroundStore(dir, "session"); stores.push(first);
         const owner = JSON.parse(readFileSync(path.join(dir, "owner.lock"), "utf8"));

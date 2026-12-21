@@ -19,6 +19,7 @@ import { notify } from "../tui/notifier.js";
 import { runInkApp } from "../tui/app/run.js";
 import { walkFiles } from "../tools/walk.js";
 import { VERSION } from "../version.js";
+import { startupMark } from "./startup_profile.js";
 import type { AppDeps, TranscriptItem } from "../tui/app/types.js";
 import type { Runtime } from "./runtime.js";
 
@@ -65,9 +66,15 @@ export async function runInteractive(rt: Runtime, { welcome, firstRun }: Interac
   const { session, state, workspaceRoot, backgroundRuntime, accounts, skillOps } = rt;
   const write = (s: string) => process.stdout.write(s);
   rt.silenceSubagents();
-  const fileCache = await scanFiles(workspaceRoot);
+  // 文件索引只用于 @ 补全，不阻塞首次输入。完成时通知编辑器刷新候选。
+  let fileCache: string[] = [];
+  const fileIndex = scanFiles(workspaceRoot).then((files) => {
+    fileCache = files;
+    startupMark("file-index-ready");
+  });
   const resumed = resumePrevious(rt);
   await rt.bindStore(createSessionStore(rt.sessionsDir, resumed.resumeId));
+  startupMark("session-store");
   state.exitSessionId = state.store.id; // 退出时给 resume 提示
   try {
     if (auditEnabled(process.env, "SKILL")) {
@@ -79,6 +86,7 @@ export async function runInteractive(rt: Runtime, { welcome, firstRun }: Interac
   state.taskTitle = resumed.taskTitle ?? firstUserExcerpt(session.messages);
   if (state.longTask && !rt.opts.continue) session.messages.push({ role: "system", content: rt.lang === "en" ? LONG_TASK_DIRECTIVE_EN : LONG_TASK_DIRECTIVE });
   await rt.injectSessionStart();
+  startupMark("session-hook");
   const persist = () =>
     state.store.saveState({
       cwd: workspaceRoot,
@@ -157,6 +165,7 @@ export async function runInteractive(rt: Runtime, { welcome, firstRun }: Interac
       () => backgroundRuntime.running().length > 0 || rt.processManager.runningCount() > 0)),
     register: rt.registerInk,
     completeFiles: (prefix) => (prefix ? fileCache.filter((f) => f.includes(prefix)) : fileCache).slice(0, 8),
+    fileIndexReady: fileIndex,
     listResume: () =>
       listSessions(rt.sessionsDir).map((m) => ({
         id: m.id,

@@ -1281,6 +1281,21 @@ describe("App", () => {
     expect(submitted).toContain("@src/index.ts");
   });
 
+  it("refreshes file completions when the background index becomes ready", async () => {
+    let files: string[] = [];
+    let ready!: () => void;
+    const fileIndexReady = new Promise<void>((resolve) => { ready = resolve; });
+    const { stdin, lastFrame } = render(<App {...makeDeps({
+      completeFiles: (prefix) => files.filter((file) => file.includes(prefix)),
+      fileIndexReady,
+    })} />);
+    stdin.write("看 @src/");
+    await vi.waitFor(() => expect(lastFrame()).toContain("看 @src/"));
+    files = ["src/index.ts"];
+    ready();
+    await vi.waitFor(() => expect(lastFrame()).toContain("› src/index.ts"));
+  });
+
   it("slash completion filters prefixes, wraps across all candidates, and runs the selected command", async () => {
     const runCommand = vi.fn(() => ({ handled: true, output: "ran" }));
     const commands = Array.from({ length: 12 }, (_, index) => ({

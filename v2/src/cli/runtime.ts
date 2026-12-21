@@ -7,6 +7,7 @@ import { pathToFileURL } from "node:url";
 import { recoverBackground, repairToolPairs } from "../session/recovery.js";
 import { loadState, type SessionStore } from "../session/log.js";
 import { BackgroundStore } from "../session/background_store.js";
+import { startupMark } from "./startup_profile.js";
 import { BackgroundRuntime } from "../agent/background_runtime.js";
 import type { SessionScheduler } from "../agent/session_scheduler.js";
 import type { TurnOutcome } from "../agent/background_types.js";
@@ -218,6 +219,7 @@ export async function buildRuntime(opts: CliOptions, cred: ResolvedCredential, b
     disabledFile: path.join(os.homedir(), ".anvil", "mcp_state.json"),
   });
   await mcp.init();
+  startupMark("mcp");
   // MCP server 变化时只入队,由 runTurn 在工具轮边界统一消费——异步直接 push 会拆开未闭合的 tool_use/tool_result。
   const mcpChangeQueue: string[] = [];
   mcp.onServerChange = (notice) => mcpChangeQueue.push(notice);
