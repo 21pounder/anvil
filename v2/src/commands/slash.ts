@@ -12,6 +12,7 @@ import type { ToolContext } from "../tools/types.js";
 import type { ApiTool } from "../client/types.js";
 import type { McpManager } from "../mcp/mcp.js";
 import type { PermissionGate } from "../permissions/gate.js";
+import type { AdditionalDirectories } from "../permissions/additional_dirs.js";
 import type { PermissionMode, PermissionsConfig } from "../permissions/settings.js";
 import type { SkillSwitches } from "../skills/registry.js";
 import type { Skill } from "../skills/skills.js";
@@ -100,6 +101,7 @@ export interface SlashDeps {
   gate: PermissionGate;
   ruleSources: Map<string, string>;
   loadedPerms: PermissionsConfig;
+  additionalDirectories: AdditionalDirectories;
   getMode(): PermissionMode;
   installedPlugins: PluginInfo[];
   diskSkills: Skill[];
@@ -110,7 +112,7 @@ export interface SlashDeps {
 // 补全菜单与 /help 的展示顺序。
 const ORDER = [
   "model", "mode", "skills", "init", "context", "context-window", "tasks", "mcp", "diff", "doctor",
-  "review", "security-review", "hooks", "agents", "files", "memory", "permissions", "resume",
+  "review", "security-review", "hooks", "agents", "files", "memory", "permissions", "add-dir", "remove-dir", "resume",
   "rewind", "branch", "rename", "export", "copy", "btw", "config", "effort", "status", "plugin",
   "account", "simplify", "remember", "debug-session", "skillify", "batch",
   "loop", "theme", "lang", "bypass", "goal", "clear", "compact", "cost", "session",

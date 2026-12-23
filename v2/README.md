@@ -81,9 +81,12 @@ anvil "Run the tests and explain any failures without editing files."
 | `/resume`, `/compact` | Opens a saved session or compresses current context |
 | `/memory`, `/cost` | Shows project memory or usage |
 | `@path` | Finds and inserts a file reference |
+| `/add-dir [path]`, `/remove-dir [path]` | Manage additional working directories and file completion roots |
 | `Esc` | Interrupts the current turn |
 
 Type `/` to browse commands or filter by prefix, then select with the arrow keys and confirm with Enter. For `@` file suggestions, use Left/Right to select and Tab to complete. `ANVIL.md` holds project instructions. Settings and hooks live under `.anvil/`; user configuration lives under `~/.anvil/`. See the [security policy](../SECURITY.md) for folder trust and permissions.
+
+Use `/add-dir ../reference` to include another directory in `@` file completion and grant ordinary file writes there. The primary workspace uses relative file references, while additional directories use absolute paths. `/remove-dir` lets you select a directory to remove. Changes take effect immediately and are saved in `.anvil/settings.local.json` for trusted projects. In an untrusted project, changes apply for the current session. Directories inherited from other settings or `--add-dir` may return on restart.
 
 ### A first coding session
 

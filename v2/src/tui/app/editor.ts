@@ -45,11 +45,11 @@ function findCompletions(field: Field, deps: Pick<AppDeps, "commands" | "listInv
     }
     return { kind: "command", candidates: [...candidates.values()] };
   }
-  const reference = /@(\S*)$/.exec(text.slice(0, cursor));
+  const reference = /@(?:"([^"\r\n]*)|([^\s"]*))$/.exec(text.slice(0, cursor));
   if (!reference || !deps.completeFiles) return;
-  const matches = [...new Set(deps.completeFiles(reference[1]!))];
+  const matches = [...new Set(deps.completeFiles((reference[1] ?? reference[2])!))];
   if (!matches.length) return;
-  const suffix = /^\S*/.exec(text.slice(cursor))![0];
+  const suffix = (reference[1] !== undefined ? /^[^"\r\n]*"?/ : /^\S*/).exec(text.slice(cursor))![0];
   return {
     kind: "file", candidates: matches.map((value) => ({ value })),
     start: reference.index, end: cursor + suffix.length,
@@ -105,7 +105,7 @@ export function useInputField(deps: Pick<AppDeps, "commands" | "listInvocableSki
       }
     } else {
       const tail = field.text.slice(completion.end);
-      const token = "@" + candidate.value;
+      const token = "@" + (/\s/.test(candidate.value) ? `"${candidate.value}"` : candidate.value);
       const gap = /^\s/.test(tail) ? "" : " ";
       setField({
         text: field.text.slice(0, completion.start) + token + gap + tail,

@@ -6,10 +6,10 @@ import { classifyPath } from "../../tools/paths.js";
 // 输入文本里的 @图片路径(@path/to/image.png 等)→ 读文件转 base64 附进多模态消息。
 
 export function findImagePaths(text: string): string[] {
-  const re = /@(\S+\.(?:png|jpe?g|gif|webp))/gi;
+  const re = /@(?:"([^"\r\n]+\.(?:png|jpe?g|gif|webp))"|([^\s"]+\.(?:png|jpe?g|gif|webp)))/gi;
   const paths: string[] = [];
   let m;
-  while ((m = re.exec(text)) !== null) paths.push(m[1]!);
+  while ((m = re.exec(text)) !== null) paths.push((m[1] ?? m[2])!);
   return paths;
 }
 
