@@ -78,7 +78,7 @@ export interface AppDeps {
   tabAttention?: Pick<TabAttention, "mark" | "clear"> & Partial<Pick<TabAttention, "setTitle">>;
   // 只读内存中的会话名:手动命名优先,其次首条任务摘录;不触发模型或磁盘读取。
   getTabName?: () => string | undefined;
-  // @文件补全:给前缀(子串),返回匹配的工作区相对路径(已截断);省略则不补全。
+  // @文件补全:给前缀(子串),主工作区返回相对路径,额外目录返回绝对路径;省略则不补全。
   completeFiles?: (prefix: string) => string[];
   /** Notify the editor when the background file index is available. */
   fileIndexReady?: Promise<void>;

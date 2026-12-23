@@ -66,6 +66,7 @@ import { agentTool } from "../tools/agent.js";
 import type { ApprovalPrompt } from "../approval/types.js";
 import { makeApprovalPrompt } from "../approval/stdin_prompt.js";
 import { PermissionGate } from "../permissions/gate.js";
+import { createAdditionalDirectories } from "../permissions/additional_dirs.js";
 import { memoryDirFor, ensureMemoryDir, loadMemoryIndex } from "../memory/memory_dir.js";
 import { loadPermissions, mergePermissions, appendPermissionSync, activeEnterpriseSettingsPath, type PermissionMode } from "../permissions/settings.js";
 import { buildSystemPrompt } from "../prompt/system_prompt.js";
@@ -360,6 +361,11 @@ export async function buildRuntime(opts: CliOptions, cred: ResolvedCredential, b
     persistRule: (rule) => { appendPermissionSync(localSettingsFile, "allow", rule); ruleSources.set(`allow:${rule}`, localSettingsFile); },
     persistDir: (dir) => { appendPermissionSync(localSettingsFile, "additionalDirectories", dir); ruleSources.set(`additionalDirectories:${dir}`, localSettingsFile); },
   });
+  const additionalDirectories = createAdditionalDirectories({
+    root: workspaceRoot, permissions: loadedPerms, grants: gate.sessionGrants().dirs,
+    sources: ruleSources, localFile: trustProject ? localSettingsFile : undefined,
+    managed: enterpriseLoaded.config.additionalDirectories,
+  });
 
   const session = new Session(systemPrompt, cfg.model);
   // 审计 sink:会话 store 就绪(bindStore)后赋值;此前是 no-op,闭包按引用捕获,运行时已是真 sink。
@@ -582,7 +588,7 @@ export async function buildRuntime(opts: CliOptions, cred: ResolvedCredential, b
   };
 
   return {
-    opts, state, session, cfg, ctx, registry, apiTools, gate, getMode, ruleSources, loadedPerms,
+    opts, state, session, cfg, ctx, registry, apiTools, gate, getMode, ruleSources, loadedPerms, additionalDirectories,
     workspaceRoot, sessionsDir: path.join(workspaceRoot, ".anvil", "sessions"), systemPrompt, lang,
     taskManager, backgroundRuntime, processManager, mcp, mcpConfigFiles, lspManager, hooks,
     skillSwitches, applySkillChanges, skills, diskSkills, customCommands, installedPlugins, noMemory, memoryDir,

@@ -6,7 +6,16 @@ import { estimateTokens } from "../agent/compact.js";
 import { jobRows } from "../tools/job_output.js";
 import { ensureToolSearch } from "../tools/tool_search.js";
 import { removePermissionSync } from "../permissions/settings.js";
+import { t } from "../i18n/i18n.js";
 import type { SlashCommand, SlashDeps } from "./slash.js";
+
+function unquoteDirectory(value: string): string {
+  return value.trim().replace(/^(?:"([\s\S]*)"|'([\s\S]*)')$/, (_match, double, single) => double ?? single);
+}
+
+function directoryArgument(line: string): string {
+  return unquoteDirectory(line.trim().replace(/^\/\S+\s*/, ""));
+}
 
 export function infoCommands(deps: SlashDeps): SlashCommand[] {
   const { session, state } = deps;
@@ -168,6 +177,32 @@ export function infoCommands(deps: SlashDeps): SlashCommand[] {
         let idx = "";
         try { idx = readFileSync(path.join(deps.memoryDir, "MEMORY.md"), "utf8").trim(); } catch { /* 无索引 */ }
         return { handled: true, output: `记忆目录:${deps.memoryDir}\n\n${idx || "(暂无)"}` };
+      },
+    },
+    {
+      name: "add-dir", help: "cmd.add-dir",
+      run: async (_args, line) => {
+        let input = directoryArgument(line);
+        if (!input) input = unquoteDirectory((await deps.ctx.ask?.(t("dirs.addPrompt"))) || "");
+        if (!input.trim()) return { handled: true, output: t("dirs.cancelled") };
+        const result = deps.additionalDirectories.add(input);
+        const message = result.status === "added" ? (result.persisted ? "dirs.added" : "dirs.addedSession") : `dirs.${result.status}`;
+        return { handled: true, output: t(message, result.dir) };
+      },
+    },
+    {
+      name: "remove-dir", help: "cmd.remove-dir",
+      run: async (_args, line) => {
+        let input = directoryArgument(line);
+        if (!input) {
+          const dirs = deps.additionalDirectories.list();
+          if (!dirs.length) return { handled: true, output: t("dirs.none") };
+          input = (await deps.ctx.askChoice?.(t("dirs.removePrompt"), dirs)) || "";
+        }
+        if (!input.trim()) return { handled: true, output: t("dirs.cancelled") };
+        const result = deps.additionalDirectories.remove(input);
+        const message = result.status === "removed" ? (result.persisted ? "dirs.removed" : "dirs.removedSession") : `dirs.${result.status}`;
+        return { handled: true, output: t(message, result.dir) };
       },
     },
     {

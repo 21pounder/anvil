@@ -1296,6 +1296,22 @@ describe("App", () => {
     await vi.waitFor(() => expect(lastFrame()).toContain("› src/index.ts"));
   });
 
+  it("inserts a quoted absolute reference for additional files with spaces", async () => {
+    const file = "C:\\reference files\\notes.md";
+    const submit = vi.fn<AppDeps["submit"]>(async (_, { events }) => {
+      events.assistantDone({ role: "assistant", content: "ok" });
+    });
+    const { stdin, lastFrame } = render(<App {...makeDeps({
+      completeFiles: (prefix) => file.includes(prefix) ? [file] : [], submit,
+    })} />);
+    stdin.write('read @"C:\\reference files\\no');
+    await vi.waitFor(() => expect(lastFrame()).toContain(file));
+    stdin.write("\t");
+    await vi.waitFor(() => expect(lastFrame()).toContain(`@"${file}"`));
+    stdin.write("\r");
+    await vi.waitFor(() => expect(submit.mock.calls[0]?.[0]).toBe(`read @"${file}"`));
+  });
+
   it("slash completion filters prefixes, wraps across all candidates, and runs the selected command", async () => {
     const runCommand = vi.fn(() => ({ handled: true, output: "ran" }));
     const commands = Array.from({ length: 12 }, (_, index) => ({

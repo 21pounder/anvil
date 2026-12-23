@@ -17,7 +17,7 @@ import { runHooks } from "../hooks/hooks.js";
 import { readGitHead } from "../git_head.js";
 import { notify } from "../tui/notifier.js";
 import { runInkApp } from "../tui/app/run.js";
-import { walkFiles } from "../tools/walk.js";
+import { createFileIndex } from "./file_index.js";
 import { VERSION } from "../version.js";
 import { startupMark } from "./startup_profile.js";
 import type { AppDeps, TranscriptItem } from "../tui/app/types.js";
@@ -50,28 +50,13 @@ function resumePrevious(rt: Runtime): { resumeId?: string; items: TranscriptItem
   return { resumeId: prev.id, items: recap.map((it, i) => ({ ...it, id: i + 1 })), title: prev.title, taskTitle: prev.taskTitle };
 }
 
-// @文件补全的文件缓存:启动时遍历一次工作区(上限 5000,沿用 walkFiles 的忽略规则)。
-async function scanFiles(root: string): Promise<string[]> {
-  const files: string[] = [];
-  try {
-    for await (const { rel } of walkFiles(root)) {
-      files.push(rel);
-      if (files.length >= 5000) break;
-    }
-  } catch {}
-  return files;
-}
-
 export async function runInteractive(rt: Runtime, { welcome, firstRun }: InteractiveOptions): Promise<void> {
   const { session, state, workspaceRoot, backgroundRuntime, accounts, skillOps } = rt;
   const write = (s: string) => process.stdout.write(s);
   rt.silenceSubagents();
   // 文件索引只用于 @ 补全，不阻塞首次输入。完成时通知编辑器刷新候选。
-  let fileCache: string[] = [];
-  const fileIndex = scanFiles(workspaceRoot).then((files) => {
-    fileCache = files;
-    startupMark("file-index-ready");
-  });
+  const fileIndex = createFileIndex(workspaceRoot);
+  const fileIndexReady = fileIndex.refresh(rt.additionalDirectories.list()).then(() => startupMark("file-index-ready"));
   const resumed = resumePrevious(rt);
   await rt.bindStore(createSessionStore(rt.sessionsDir, resumed.resumeId));
   startupMark("session-store");
@@ -141,7 +126,13 @@ export async function runInteractive(rt: Runtime, { welcome, firstRun }: Interac
     bindEvents: (events) => { uiEvents = events; },
     submit: async (text) => { scheduler.submit(text); await scheduler.settled(); },
     commands: slash.list(),
-    runCommand: (line) => slash.dispatch(line),
+    runCommand: async (line) => {
+      const result = await slash.dispatch(line);
+      if (/^\/(?:add-dir|remove-dir|permissions)(?:\s|$)/.test(line.trim())) {
+        await fileIndex.refresh(rt.additionalDirectories.list());
+      }
+      return result;
+    },
     compact: async () => { const { before, after } = await rt.compactSession("manual"); return { before, after }; },
     getStatus: () => ({
       model: session.model,
@@ -164,8 +155,8 @@ export async function runInteractive(rt: Runtime, { welcome, firstRun }: Interac
     toggleWorkMode: () => t(toggleWorkMode(state, scheduler.canSwitchWorkMode(),
       () => backgroundRuntime.running().length > 0 || rt.processManager.runningCount() > 0)),
     register: rt.registerInk,
-    completeFiles: (prefix) => (prefix ? fileCache.filter((f) => f.includes(prefix)) : fileCache).slice(0, 8),
-    fileIndexReady: fileIndex,
+    completeFiles: (prefix) => fileIndex.complete(prefix),
+    fileIndexReady,
     listResume: () =>
       listSessions(rt.sessionsDir).map((m) => ({
         id: m.id,
